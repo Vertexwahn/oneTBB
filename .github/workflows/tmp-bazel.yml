@@ -1,0 +1,25 @@
+name: tmp bazel
+on:
+  push:
+    branches: [tmp-bazel-ci]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-26-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      MSYS_NO_PATHCONV: 1
+      MSYS2_ARG_CONV_EXCL: "*"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: command -v bazelisk || npm install -g @bazel/bazelisk
+      - run: bazelisk version
+      - run: bazelisk test --keep_going --test_output=errors --noshow_progress //...
